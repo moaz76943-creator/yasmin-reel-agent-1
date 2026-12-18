@@ -24,3 +24,13 @@ Playwright + GSAP/CSS + FFmpeg عند توفرهما؛ القوالب في `temp
 - لا نشر إلا بعد اعتماد المالك (بوت تلغرام) أو AUTOPILOT صريح من البيئة.
 
 انظر `docs/LICENSES.md` لحالة تراخيص كل طبقة، و`docs/ARCHITECTURE.md` للبنية.
+
+## خطة الاستشارة المنفذة (2026-12-18)
+تجميد خانات جديدة حتى إثبات ريلز واحد كل قسم >80 بنقد مستقل وسماع مالك.
+الوحدات: `core/state_db.py` (SQLite WAL lease/checkpoint)،
+`render/atomic_io.py`، `render/engine.py` (حركة سببية + كشف توفو)،
+`audio/audio_first_timeline.py`، `audio/voice_benchmark_45.py`،
+`qa/spoiler_safezone_gate.py`، `qa/shift_left_runner.py`،
+`rights/asset_manifest.py` (فشل مغلق)، `prove/prove_one_reel.py`.
+انظر `docs/CONSULTATION-EVALUATION.md` و`docs/ERROR-PREVENTION.md`
+و`docs/CUSTOM-VOICE-PLAN.md`. الصوت العربي NOT_CLEARED حتى صوت مملوك.

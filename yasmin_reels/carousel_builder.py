@@ -2,7 +2,7 @@
 from pathlib import Path
 from PIL import Image, ImageDraw
 from .config import CAROUSEL, POSTER
-from .render import font, _wrap, PALETTES
+from .fallback_render import font, _wrap, PALETTES
 
 def _slide(title: str, body: str, size, idx: int) -> Image.Image:
     img = Image.new("RGB", size, PALETTES[idx % len(PALETTES)])

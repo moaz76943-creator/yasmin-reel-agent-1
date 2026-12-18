@@ -5,7 +5,7 @@ from .aligner import align_proportional, caption_html
 from .audio_master import master
 from .carousel_builder import build_carousel, platform_posts
 from .config import check_text
-from .render import render_frames, encode, scene_plan
+from .fallback_render import render_frames, encode, scene_plan
 from .tts_router import synthesize
 
 HOOK = "لماذا تنسى الكلمة وهي على طرف لسانك؟"

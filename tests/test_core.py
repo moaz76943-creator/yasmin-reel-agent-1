@@ -3,7 +3,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from yasmin_reels.aligner import align_proportional, caption_html
 from yasmin_reels.config import check_tool, check_text, safe_box
-from yasmin_reels.render import scene_plan
+from yasmin_reels.fallback_render import scene_plan
 from yasmin_reels.tts_router import PROVIDERS, synthesize
 from yasmin_reels.postiz import schedule_post
 from bots.telegram_approval_bot import approval_keyboard, handle_callback
