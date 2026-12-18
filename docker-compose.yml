@@ -1,0 +1,12 @@
+# Self-hosted Postiz (AGPL-3.0) + n8n. Fill secrets in .env only.
+services:
+  postiz:
+    image: ghcr.io/gitroomhq/postiz-app:latest
+    ports: ["5000:5000"]
+    env_file: [.env]
+    restart: unless-stopped
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    ports: ["5678:5678"]
+    env_file: [.env]
+    restart: unless-stopped

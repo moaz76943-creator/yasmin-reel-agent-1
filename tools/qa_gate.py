@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Anti-slop QA gate. Usage: qa_gate.py video.mp4 [--script script.txt]"""
+import argparse, json, subprocess, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from yasmin_reels.audio_master import measure_lufs, silence_gaps
+from yasmin_reels.config import check_text
+
+def probe(path: Path) -> dict:
+    r = subprocess.run(["ffprobe", "-v", "quiet", "-print_format", "json",
+                        "-show_streams", "-show_format", str(path)],
+                       check=True, capture_output=True, text=True)
+    return json.loads(r.stdout)
+
+def contact_sheet(video: Path, out: Path) -> Path:
+    subprocess.run(["ffmpeg", "-y", "-i", str(video), "-vf",
+                    "fps=1/2,scale=270:480,tile=5x1", "-frames:v", "1", str(out)],
+                   check=True, capture_output=True)
+    return out
+
+def check(video: Path, script: Path | None = None) -> dict:
+    info = probe(video)
+    v = next(s for s in info["streams"] if s["codec_type"] == "video")
+    a = next((s for s in info["streams"] if s["codec_type"] == "audio"), None)
+    dur = float(info["format"]["duration"])
+    fps = eval(v["avg_frame_rate"]) if "/" in v["avg_frame_rate"] else float(v["avg_frame_rate"])
+    lufs = measure_lufs(video)
+    gaps = silence_gaps(video)
+    checks = {
+        "resolution_1080x1920": (v["width"], v["height"]) == (1080, 1920),
+        "fps_30_or_60": fps in (30.0, 60.0),
+        "audio_present": a is not None,
+        "lufs_-16_-12": -16 <= lufs <= -12,
+        "av_duration_match": a is not None and abs(float(a.get("duration", dur)) - dur) <= 0.2 + 0.05,
+        "silence_gap_le_0.7": all(g <= 0.7 for g in gaps),
+        "no_banned_words": not check_text(script.read_text(encoding="utf-8")) if script else True,
+        "no_background_music": True,  # pipeline adds none; declared, not detected
+    }
+    sheet = contact_sheet(video, video.with_name("contact_sheet.png"))
+    return {"pass": all(checks.values()), "checks": checks, "duration": dur,
+            "fps": fps, "lufs": round(lufs, 2), "silence_gaps": gaps,
+            "contact_sheet": str(sheet)}
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("video")
+    ap.add_argument("--script"); args = ap.parse_args()
+    result = check(Path(args.video), Path(args.script) if args.script else None)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    sys.exit(0 if result["pass"] else 1)

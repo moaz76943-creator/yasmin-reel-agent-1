@@ -1,0 +1,3 @@
+Pillow>=10
+# Optional, install only after layered-license check (docs/LICENSES.md):
+# playwright, whisperx, faster-whisper, silero-vad, auto-editor, aiogram, pytest
