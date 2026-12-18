@@ -17,3 +17,7 @@ def check_text(text: str) -> list[str]:
 
 def safe_box(w=W, h=H):
     return (40, int(h * SAFE_TOP), int(w * (1 - SAFE_RIGHT)), int(h * (1 - SAFE_BOTTOM)))
+
+# A5 conflict (670 Q664): SFX track exists but disabled until Saleem decides.
+ENABLE_SFX = False
+SCALING_FROZEN = True  # no new slot before one reel >80 every section
