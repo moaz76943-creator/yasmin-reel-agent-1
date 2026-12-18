@@ -1,0 +1,9 @@
+[
+ {"id":"silence_35pct","gate":"audio_first","expect":"FAIL","note":"صمت بين الجمل مر ALL_PASS تاريخيًا"},
+ {"id":"first_frame_invisible","gate":"first_frame","expect":"FAIL","note":"سطوع عنوان إطار0 ~0.001"},
+ {"id":"spoiler_title","gate":"spoiler","expect":"FAIL","note":"عنوان يسمي الجواب قبل الكشف"},
+ {"id":"builder_100_accept","gate":"blind_eval","expect":"FAIL","note":"قبول باني 100/100 بلا نقد أعمى"},
+ {"id":"not_cleared_voice_publish","gate":"internal_only","expect":"FAIL","note":"صوت NOT_CLEARED قابل للنشر"},
+ {"id":"espeak_dependency","gate":"grapheme_guard","expect":"FAIL","note":"phonemizer/espeak-ng في Matcha"},
+ {"id":"flat_robotic_voice","gate":"dsp_robotic","expect":"FAIL","note":"نبرة مسطحة معدنية"}
+]
