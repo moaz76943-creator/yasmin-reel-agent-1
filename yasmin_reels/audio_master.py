@@ -26,5 +26,5 @@ def master(src: Path, dst: Path) -> Path:
 def silence_gaps(path: Path, noise_db: int = -40) -> list[float]:
     r = subprocess.run(["ffmpeg", "-i", str(path), "-af",
                         f"silencedetect=noise={noise_db}dB:d=0.1", "-f", "null", "-"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, check=True)
     return [float(x) for x in re.findall(r"silence_duration: ([0-9.]+)", r.stderr)]
