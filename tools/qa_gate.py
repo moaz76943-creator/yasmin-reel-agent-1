@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Anti-slop QA gate. Usage: qa_gate.py video.mp4 [--script script.txt]"""
+import math
 import re
 import argparse, json, subprocess, sys
 from pathlib import Path
@@ -35,6 +36,20 @@ def contact_sheet(video: Path, out: Path, duration=None) -> Path:
                    check=True, capture_output=True)
     return out
 
+def stream_timing(video, audio):
+    """Compare track boundaries, not the duration of the whole container."""
+    if not video or not audio:
+        return None
+    try:
+        vs, astart = float(video["start_time"]), float(audio["start_time"])
+        vd, ad = float(video["duration"]), float(audio["duration"])
+    except (KeyError, ValueError, TypeError):
+        return None
+    if not all(map(math.isfinite, (vs, astart, vd, ad))) or min(vd, ad) <= 0:
+        return None
+    return dict(start_s=astart-vs, end_s=(astart+ad)-(vs+vd), duration_s=ad-vd)
+
+
 def check(video: Path, script: Path | None = None) -> dict:
     info = probe(video)
     v = next(s for s in info["streams"] if s["codec_type"] == "video")
@@ -47,13 +62,16 @@ def check(video: Path, script: Path | None = None) -> dict:
     lufs = measure_lufs(video) if a else None
     gaps = silence_gaps(video) if a else []
     freezes = freeze_starts(video) if fps > 0 else None
+    timing = stream_timing(v, a)
     checks = {
         "no_freeze_half_second": freezes == [],
         "resolution_1080x1920": (v["width"], v["height"]) == (1080, 1920),
         "fps_30_or_60": fps in (30.0, 60.0),
         "audio_present": a is not None,
         "lufs_-16_-12": lufs is not None and -16 <= lufs <= -12,
-        "av_duration_match": a is not None and abs(float(a.get("duration", dur)) - dur) <= 0.2 + 0.05,
+        "av_duration_match": timing is not None and abs(timing["duration_s"]) <= .25,
+        "av_boundaries": timing is not None and abs(timing["start_s"]) <= .12
+                         and abs(timing["end_s"]) <= .25,
         "silence_gap_le_0.7": all(g <= 0.7 for g in gaps),
         "no_banned_words": not check_text(script.read_text(encoding="utf-8")) if script else True,
     }
@@ -62,7 +80,7 @@ def check(video: Path, script: Path | None = None) -> dict:
             "publish_approved": False, "music_detection": "UNKNOWN",
             "narration_verified": False, "script_checked": script is not None, "checks": checks, "duration": dur,
             "fps": fps, "lufs": round(lufs, 2) if lufs is not None else None, "silence_gaps": gaps,
-            "freeze_starts_s": freezes, "contact_sheet": str(sheet)}
+            "audio_minus_video": timing, "freeze_starts_s": freezes, "contact_sheet": str(sheet)}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("video")
