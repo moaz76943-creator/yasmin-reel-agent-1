@@ -2,7 +2,7 @@
 import json, os, urllib.request
 
 def schedule_post(content: str, approved: bool, when: str | None = None) -> dict:
-    if not approved and os.environ.get("AUTOPILOT") != "1":
+    if approved is not True:
         raise PermissionError("owner approval required before scheduling")
     base, key = os.environ.get("POSTIZ_BASE_URL"), os.environ.get("POSTIZ_API_KEY")
     if not base or not key:

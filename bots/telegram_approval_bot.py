@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Owner approval bot (stdlib; aiogram optional). Token/chat id from env only.
 Sends reel + contact sheet + QA + carousel + copy with approve/regenerate/reject.
-Nothing publishes without the approve button (or explicit AUTOPILOT=1)."""
+Nothing publishes without the approve button."""
 import json, os, urllib.request
 from pathlib import Path
 

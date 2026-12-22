@@ -2,6 +2,7 @@
 """Anti-slop QA gate. Usage: qa_gate.py video.mp4 [--script script.txt]"""
 import argparse, json, subprocess, sys
 from pathlib import Path
+from fractions import Fraction
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from yasmin_reels.audio_master import measure_lufs, silence_gaps
 from yasmin_reels.config import check_text
@@ -23,22 +24,26 @@ def check(video: Path, script: Path | None = None) -> dict:
     v = next(s for s in info["streams"] if s["codec_type"] == "video")
     a = next((s for s in info["streams"] if s["codec_type"] == "audio"), None)
     dur = float(info["format"]["duration"])
-    fps = eval(v["avg_frame_rate"]) if "/" in v["avg_frame_rate"] else float(v["avg_frame_rate"])
-    lufs = measure_lufs(video)
-    gaps = silence_gaps(video)
+    try:
+        fps = float(Fraction(v.get("avg_frame_rate", "0")))
+    except (ValueError, ZeroDivisionError, TypeError):
+        fps = 0.0
+    lufs = measure_lufs(video) if a else None
+    gaps = silence_gaps(video) if a else []
     checks = {
         "resolution_1080x1920": (v["width"], v["height"]) == (1080, 1920),
         "fps_30_or_60": fps in (30.0, 60.0),
         "audio_present": a is not None,
-        "lufs_-16_-12": -16 <= lufs <= -12,
+        "lufs_-16_-12": lufs is not None and -16 <= lufs <= -12,
         "av_duration_match": a is not None and abs(float(a.get("duration", dur)) - dur) <= 0.2 + 0.05,
         "silence_gap_le_0.7": all(g <= 0.7 for g in gaps),
         "no_banned_words": not check_text(script.read_text(encoding="utf-8")) if script else True,
-        "no_background_music": True,  # pipeline adds none; declared, not detected
     }
     sheet = contact_sheet(video, video.with_name("contact_sheet.png"))
-    return {"pass": all(checks.values()), "checks": checks, "duration": dur,
-            "fps": fps, "lufs": round(lufs, 2), "silence_gaps": gaps,
+    return {"pass": all(checks.values()), "scope": "technical_only",
+            "publish_approved": False, "music_detection": "UNKNOWN",
+            "narration_verified": False, "script_checked": script is not None, "checks": checks, "duration": dur,
+            "fps": fps, "lufs": round(lufs, 2) if lufs is not None else None, "silence_gaps": gaps,
             "contact_sheet": str(sheet)}
 
 if __name__ == "__main__":
