@@ -1,0 +1,133 @@
+{
+  "repository": "yasmin-reel-agent-1",
+  "topic": "C002",
+  "template": "price",
+  "script_sha256": "f76752ddd82e980a57dd9a23fe09e7948eb9cd531d780f0f7873484504e27e6e",
+  "duration_s": 26,
+  "controls": {
+    "base": 100,
+    "increase_pct": 50,
+    "intermediate": 150,
+    "discount_pct": 50,
+    "final": 75
+  },
+  "hooks": [
+    "أعمدة تبدأ من مئة وتنتهي بخمسة وسبعين",
+    "نصف السعر الجديد ينكمش على مسطرة",
+    "شريطان يبيّنان اختلاف أساس النسبة"
+  ],
+  "beats": [
+    {
+      "start_s": 0,
+      "end_s": 2,
+      "composition_id": "ثلاثة أعمدة",
+      "source_id": "النتيجة المفاجئة",
+      "observable_event": "يرتفع السعر ثم يهبط تحت البداية",
+      "visual_state": "النهاية 75 والأصل 100",
+      "event_type": "comparison",
+      "evidence_probe": "قارن بداية اللقطة بنهايتها وتحقق من الآتي — النهاية 75 والأصل 100",
+      "transition": "تثبيت خط الأصل"
+    },
+    {
+      "start_s": 2,
+      "end_s": 4.6,
+      "composition_id": "بطاقة سعر",
+      "source_id": "الأساس الأول",
+      "observable_event": "يظهر خط عند 100 ثم ينقسم السعر نصفين",
+      "visual_state": "النصف الأول 50",
+      "event_type": "material_detail",
+      "evidence_probe": "قارن بداية اللقطة بنهايتها وتحقق من الآتي — النصف الأول 50",
+      "transition": "انتقال بنصف البطاقة"
+    },
+    {
+      "start_s": 4.6,
+      "end_s": 7.2,
+      "composition_id": "تجميع شرائح",
+      "source_id": "الزيادة",
+      "observable_event": "تنضم شريحة 50 إلى 100",
+      "visual_state": "المجموع 150",
+      "event_type": "physical_change",
+      "evidence_probe": "قارن بداية اللقطة بنهايتها وتحقق من الآتي — المجموع 150",
+      "transition": "تبديل بطاقة السعر"
+    },
+    {
+      "start_s": 7.2,
+      "end_s": 9.8,
+      "composition_id": "واجهة متجر مجردة",
+      "source_id": "السعر الجديد",
+      "observable_event": "تنتقل علامة الأساس من 100 إلى 150",
+      "visual_state": "يظل السعر الأصلي ظاهرًا بخط خافت",
+      "event_type": "mechanism_reveal",
+      "evidence_probe": "قارن بداية اللقطة بنهايتها وتحقق من الآتي — يظل السعر الأصلي ظاهرًا بخط خافت",
+      "transition": "مسح من الوسط"
+    },
+    {
+      "start_s": 9.8,
+      "end_s": 12.4,
+      "composition_id": "مسطرة واحدة",
+      "source_id": "أساس الخصم",
+      "observable_event": "ينقسم طول 150 إلى نصفين متساويين",
+      "visual_state": "كل نصف 75",
+      "event_type": "material_detail",
+      "evidence_probe": "قارن بداية اللقطة بنهايتها وتحقق من الآتي — كل نصف 75",
+      "transition": "رفع النصف العلوي"
+    },
+    {
+      "start_s": 12.4,
+      "end_s": 15,
+      "composition_id": "بطاقة خصم",
+      "source_id": "الحسم",
+      "observable_event": "ينفصل نصف 150 ويتبقى 75",
+      "visual_state": "النصف الباقي 75 وليس 100",
+      "event_type": "mechanism_reveal",
+      "evidence_probe": "قارن بداية اللقطة بنهايتها وتحقق من الآتي — النصف الباقي 75 وليس 100",
+      "transition": "سحب خط البداية"
+    },
+    {
+      "start_s": 15,
+      "end_s": 17.6,
+      "composition_id": "مقارنة عمودية",
+      "source_id": "الفارق",
+      "observable_event": "تظهر فجوة بين 75 و100",
+      "visual_state": "الفرق 25 على مقياس ثابت",
+      "event_type": "result",
+      "evidence_probe": "قارن بداية اللقطة بنهايتها وتحقق من الآتي — الفرق 25 على مقياس ثابت",
+      "transition": "محاذاة الأشرطة"
+    },
+    {
+      "start_s": 17.6,
+      "end_s": 20.2,
+      "composition_id": "شريطان أفقيان",
+      "source_id": "النسبتان",
+      "observable_event": "يتمدد نصف 150 أبعد من نصف 100",
+      "visual_state": "الطولان يمثلان 75 و50",
+      "event_type": "comparison",
+      "evidence_probe": "قارن بداية اللقطة بنهايتها وتحقق من الآتي — الطولان يمثلان 75 و50",
+      "transition": "تجميع الوصل"
+    },
+    {
+      "start_s": 20.2,
+      "end_s": 23,
+      "composition_id": "سطر حساب",
+      "source_id": "المراجعة",
+      "observable_event": "تتحرك القيم إلى تسلسل 100 ثم 150 ثم 75",
+      "visual_state": "لا جمع مباشر للنسب",
+      "event_type": "physical_change",
+      "evidence_probe": "قارن بداية اللقطة بنهايتها وتحقق من الآتي — لا جمع مباشر للنسب",
+      "transition": "كشف عمود النهاية"
+    },
+    {
+      "start_s": 23,
+      "end_s": 26,
+      "composition_id": "بطاقتا البداية والنهاية",
+      "source_id": "القرار",
+      "observable_event": "تصطف 75 بجانب 100",
+      "visual_state": "المقارنة النهائية أقل بربع الأصل",
+      "event_type": "result",
+      "evidence_probe": "قارن بداية اللقطة بنهايتها وتحقق من الآتي — المقارنة النهائية أقل بربع الأصل",
+      "transition": "عودة للعنوان"
+    }
+  ],
+  "status": "DRAFT",
+  "publish": false
+}
